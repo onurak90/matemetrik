@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getDb, getSettings } from '@/lib/db';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = 3600;
 
 function escapeXml(unsafe: string): string {
   return (unsafe || '')

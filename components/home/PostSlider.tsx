@@ -38,7 +38,7 @@ export default function PostSlider({ posts }: PostSliderProps) {
   if (!sliderPosts || sliderPosts.length === 0) return null;
 
   const current = sliderPosts[currentIndex];
-  const readingTime = estimateReadingTime(current.content || '');
+  const readingTime = current.reading_time || estimateReadingTime(current.content || '');
 
   return (
     <div

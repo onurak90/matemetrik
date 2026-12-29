@@ -10,7 +10,6 @@ export async function GET() {
       ad_in_article_code: settings.ad_in_article_code || '',
       ad_sidebar_code: settings.ad_sidebar_code || '',
       ad_footer_code: settings.ad_footer_code || '',
-      ad_smart_link: settings.ad_smart_link || '',
       ads_txt: settings.ads_txt || '',
     });
   } catch (error: any) {
@@ -27,7 +26,6 @@ export async function POST(request: NextRequest) {
       'ad_in_article_code',
       'ad_sidebar_code',
       'ad_footer_code',
-      'ad_smart_link',
       'ads_txt',
     ];
 

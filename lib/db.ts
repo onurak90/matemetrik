@@ -141,6 +141,10 @@ function initTables(db: Database.Database) {
     CREATE INDEX IF NOT EXISTS idx_posts_category ON posts(category_slug);
     CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(is_published);
     CREATE INDEX IF NOT EXISTS idx_posts_title ON posts(title);
+    -- Covering indexes: is_published and created_at are stored after the large content column, so
+    -- without these every listing or count reads through the full article bodies.
+    CREATE INDEX IF NOT EXISTS idx_posts_category_published ON posts(category_slug, is_published);
+    CREATE INDEX IF NOT EXISTS idx_posts_listing ON posts(is_published, created_at DESC, id DESC, category_slug, category, slug);
 
     CREATE TABLE IF NOT EXISTS page_hits (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1234,14 +1238,13 @@ export function getSettings(): Record<string, string> {
     ad_in_article_code: '',
     ad_sidebar_code: '',
     ad_footer_code: '',
-    ad_smart_link: '',
     ads_txt: 'google.com, pub-0247925049589800, DIRECT, f08c47fec0942fa0\n',
     cta_top_enabled: '1',
     cta_top_text: '🎉 2025-2026 MEB Müfredatına Uygun Yazılı Soruları & Karne Görüşü Robotu Yayında!',
     cta_top_link: '/karne-gorusu-ureticisi',
     contact_phone: '+90 555 000 00 00',
-    gemini_api_key: process.env.GEMINI_API_KEY || 'AQ.Ab8RN6KcT_ST0wgHMOZx5Y2wWDvQFIr2troUzVes2YaQ3_wFLA',
-    openai_api_key: process.env.OPENAI_API_KEY || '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',
+    gemini_api_key: process.env.GEMINI_API_KEY || '',
+    openai_api_key: process.env.OPENAI_API_KEY || '',
     ai_provider: 'gemini',
   };
   rows.forEach((r) => {

@@ -4,6 +4,9 @@ import path from 'path';
 
 export const dynamic = 'force-dynamic';
 
+// Changes only with a deployment, so let the CDN answer repeat requests
+const CACHE = { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=86400' } };
+
 interface PlanSummary {
   id: string;
   grade: number;
@@ -57,7 +60,7 @@ export async function GET(req: NextRequest) {
     if (planId) {
       const plan = plans.find((p) => p.id === planId);
       if (plan) {
-        return NextResponse.json(plan);
+        return NextResponse.json(plan, CACHE);
       }
       const kzPlan = kzPlans.find((p) => `kz-${p.outcomeId}` === planId);
       if (kzPlan) {
@@ -80,7 +83,7 @@ export async function GET(req: NextRequest) {
             values: 'Çalışkanlık, Sorumluluk',
             specialDays: '',
           })),
-        });
+        }, CACHE);
       }
       return NextResponse.json({ error: 'Plan bulunamadı' }, { status: 404 });
     }
@@ -106,7 +109,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({
           ...plan,
           dailyExtraWeeks: kzMatch?.dailyWeeks || [],
-        });
+        }, CACHE);
       }
 
       if (kzMatch) {
@@ -129,7 +132,7 @@ export async function GET(req: NextRequest) {
             values: 'Çalışkanlık, Sorumluluk',
             specialDays: '',
           })),
-        });
+        }, CACHE);
       }
     }
 
@@ -165,7 +168,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       total: catalog.length,
       plans: catalog,
-    });
+    }, CACHE);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

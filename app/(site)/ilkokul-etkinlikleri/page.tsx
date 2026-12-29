@@ -68,7 +68,7 @@ const faqs = [
   },
 ];
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function IlkokulEtkinlikleriPage() {
   const result = getPosts({

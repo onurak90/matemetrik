@@ -4,6 +4,9 @@ import path from 'path';
 
 export const dynamic = 'force-dynamic';
 
+// Changes only with a deployment, so let the CDN answer repeat requests
+const CACHE = { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=86400' } };
+
 let cachedClubs: any[] | null = null;
 
 function loadClubs(): any[] {
@@ -31,7 +34,7 @@ export async function GET(req: NextRequest) {
       if (!club) {
         return NextResponse.json({ error: 'Kulüp bulunamadı' }, { status: 404 });
       }
-      return NextResponse.json(club);
+      return NextResponse.json(club, CACHE);
     }
 
     // Return catalog list
@@ -48,7 +51,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       total: catalog.length,
       clubs: catalog,
-    });
+    }, CACHE);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

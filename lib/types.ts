@@ -14,6 +14,7 @@ export interface Post {
   is_published: number; // 1 or 0
   created_at: string;
   updated_at: string;
+  reading_time?: string; // set by toCardPost
 }
 
 export interface Category {

@@ -24,7 +24,7 @@ socket.getaddrinfo = getaddrinfo_ipv4
 DB_PATH = "data/matemetrik.db"
 CACHE_PATH = "data/solutions_highschool_cache.json"
 NOW_ISO = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-KEY = "AQ.Ab8RN6KcT_ST0wgHMOZx5Y2wWDvQFIr2troUzVes2YaQ3_wFLA"
+KEY = os.environ.get("GEMINI_API_KEY", "")
 
 MODELS = [
     "gemini-robotics-er-2-preview",

@@ -1,3 +1,4 @@
+import type { Post } from './types';
 export function slugify(text: string): string {
   // Wix artifact fix: i-lk -> ilk, i-cin -> icin, i-fadeler -> ifadeler
   let s = text.replace(/(^|-)i-([a-zğüşıöç])/gi, '$1i$2');
@@ -39,6 +40,19 @@ export function estimateReadingTime(content: string): string {
   const words = plainText.trim().split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.ceil(words / 180));
   return `${minutes} dk okuma`;
+}
+
+/**
+ * Drops the article body before a post is handed to a client component.
+ * Client props are serialized into the page, so full bodies add hundreds of KB.
+ */
+export function toCardPost(post: Post): Post {
+  return {
+    ...post,
+    excerpt: post.excerpt || post.content.replace(/<[^>]+>/g, ' ').slice(0, 150),
+    reading_time: estimateReadingTime(post.content),
+    content: '',
+  };
 }
 
 export function truncateText(text: string, length: number = 160): string {

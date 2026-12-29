@@ -50,9 +50,9 @@ export default function CommentSection({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Fetch approved comments
-  const fetchComments = async () => {
+  const fetchComments = async (fresh = false) => {
     try {
-      const res = await fetch(`/api/comments?postId=${postId}&approvedOnly=true`);
+      const res = await fetch(`/api/comments?postId=${postId}&approvedOnly=true${fresh ? `&t=${Date.now()}` : ''}`);
       if (res.ok) {
         const data = await res.json();
         setComments(data || []);
@@ -155,7 +155,7 @@ export default function CommentSection({
           setCommentText('');
           setReplyText('');
           setReplyingTo(null);
-          fetchComments();
+          fetchComments(true); // skip the CDN copy
           setTimeout(() => setSubmitSuccess(false), 4000);
         } else {
           setErrorMsg(data.error || 'Cevap gönderilemedi');
@@ -199,7 +199,7 @@ export default function CommentSection({
         setCommentText('');
         setReplyText('');
         setReplyingTo(null);
-        fetchComments();
+        fetchComments(true);
         setTimeout(() => setSubmitSuccess(false), 4000);
       } else {
         setErrorMsg(data.error || 'Yorum gönderilemedi');

@@ -258,6 +258,8 @@ export default function DynamicMathHero({ searchQuery }: DynamicMathHeroProps) {
             <Link
               key={keyword}
               href={`/?q=${encodeURIComponent(keyword)}`}
+              rel="nofollow"
+              prefetch={false}
               className="px-3 py-1 rounded-lg bg-slate-900/80 hover:bg-indigo-950 hover:text-indigo-300 text-slate-300 border border-slate-800 hover:border-indigo-500/50 transition-all"
             >
               {keyword}

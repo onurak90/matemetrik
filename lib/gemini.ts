@@ -45,7 +45,7 @@ export function getGeminiApiKey(): string {
   if (settings.gemini_api_key && settings.gemini_api_key.trim()) {
     return settings.gemini_api_key.trim();
   }
-  return 'AQ.Ab8RN6KcT_ST0wgHMOZx5Y2wWDvQFIr2troUzVes2YaQ3_wFLA';
+  return '';
 }
 
 export async function callGeminiApi(prompt: string, expectJson: boolean = true, customApiKey?: string): Promise<any> {

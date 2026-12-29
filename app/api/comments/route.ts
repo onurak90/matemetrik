@@ -4,20 +4,40 @@ import { verifySessionToken, COOKIE_NAME } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
+const NO_STORE = { 'Cache-Control': 'private, no-store' };
+
+/** Commenter e-mail addresses are only for admins. */
+function withoutEmails(comments: any[]): any[] {
+  return comments.map(({ author_email, replies, ...rest }) => ({
+    ...rest,
+    replies: withoutEmails(replies || []),
+  }));
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const postId = searchParams.get('postId');
     const filter = searchParams.get('filter') as 'all' | 'pending' | 'approved' | null;
 
-    if (postId) {
-      const approvedOnly = searchParams.get('approvedOnly') !== 'false';
-      const comments = getCommentsByPostId(Number(postId), approvedOnly);
-      return NextResponse.json(comments);
+    const isAdmin = verifySessionToken(request.cookies.get(COOKIE_NAME)?.value);
+    const approvedOnly = searchParams.get('approvedOnly') !== 'false';
+
+    // This route is not covered by middleware.ts: visitors may only read a post's approved comments
+    if (!isAdmin && (!postId || !approvedOnly)) {
+      return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401, headers: NO_STORE });
     }
 
-    const comments = getAllComments(filter || 'all');
-    return NextResponse.json(comments);
+    if (postId) {
+      const comments = getCommentsByPostId(Number(postId), approvedOnly);
+      return isAdmin
+        ? NextResponse.json(comments, { headers: NO_STORE })
+        : NextResponse.json(withoutEmails(comments), {
+            headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' },
+          });
+    }
+
+    return NextResponse.json(getAllComments(filter || 'all'), { headers: NO_STORE });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
+import os
 import sqlite3
 import re
 import json
 import urllib.request
 import time
 
-GEMINI_API_KEY = "AQ.Ab8RN6KcT_ST0wgHMOZx5Y2wWDvQFIr2troUzVes2YaQ3_wFLA"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={GEMINI_API_KEY}"
 
 def solve_single_q(grade, topic, q_txt):

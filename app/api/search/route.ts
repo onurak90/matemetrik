@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '6', 10);
 
     const data = searchPostsLive(q, limit);
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } });
   } catch (error: any) {
     console.error('Search API error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

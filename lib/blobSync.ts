@@ -68,7 +68,8 @@ export async function fetchDynamicPostFromBlob(slug: string): Promise<Post | nul
   if (!slug) return null;
   const url = `${BLOB_BASE_URL}/posts-store/${encodeURIComponent(slug)}.json`;
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    // Not 'no-store': that would throw while rendering the cached post page. revalidatePath clears it on edits.
+    const res = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) {
       if (res.status !== 404) {
         console.warn(`[BlobSync] Failed fetching ${url} - HTTP ${res.status}`);

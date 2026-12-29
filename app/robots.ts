@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/', '/yonetim'],
+        // Search result URLs are endless and each one is rendered from scratch
+        disallow: ['/admin/', '/api/', '/yonetim', '/filtre/', '/*?q=', '/*&q='],
       },
       {
         // Block aggressive AI scrapers and crawlers that burn through edge requests

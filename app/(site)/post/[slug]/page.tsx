@@ -8,7 +8,7 @@ import {
   Sparkles, ExternalLink, AlertCircle, HelpCircle
 } from 'lucide-react';
 import { getPostBySlug, getRelatedPosts, getPrevNextPosts, incrementViews, getSettings, getBookPageSequence, getRedirect } from '@/lib/db';
-import { formatDate, estimateReadingTime } from '@/lib/utils';
+import { formatDate, estimateReadingTime, toCardPost } from '@/lib/utils';
 import PostCard from '@/components/blog/PostCard';
 import CommentSection from '@/components/blog/CommentSection';
 import TableOfContents from '@/components/blog/TableOfContents';
@@ -25,6 +25,12 @@ interface PostPageProps {
 }
 
 export const revalidate = 86400; // 24 hours edge cache for static solution posts
+
+// Without this Next.js treats the route as fully dynamic and ignores `revalidate`.
+// The list is empty on purpose: posts are rendered on first visit, then cached.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
   const { post } = await getPostBySlug(params.slug);
@@ -250,6 +256,8 @@ export default async function BlogPostPage({ params }: PostPageProps) {
     })),
   };
 
+  const drawerPost = prevNext.next || relatedPosts[0] || null;
+
   return (
     <div className="py-10 pb-24">
       {/* Scroll Reading Progress Bar */}
@@ -257,7 +265,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
       {/* Interactive Quiz Option Highlights */}
       <InteractiveQuizHandler />
       {/* Smart Next Article Slide-in Drawer */}
-      <NextArticleDrawer nextPost={prevNext.next || relatedPosts[0] || null} />
+      <NextArticleDrawer nextPost={drawerPost && toCardPost(drawerPost)} />
 
       {/* Schema.org scripts */}
       <script
@@ -419,6 +427,8 @@ export default async function BlogPostPage({ params }: PostPageProps) {
                   <Link
                     key={tag}
                     href={`/?q=${encodeURIComponent(tag)}`}
+                    rel="nofollow"
+                    prefetch={false}
                     className="px-3 py-1 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg transition-colors font-medium border border-slate-200/60"
                   >
                     #{tag}

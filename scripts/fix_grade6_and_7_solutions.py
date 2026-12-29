@@ -17,7 +17,7 @@ DB_PATH = "data/matemetrik.db"
 CACHE_PATH = "data/solutions_grade6_7_cache.json"
 NOW_ISO = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
-GEMINI_API_KEY = "AQ.Ab8RN6KcT_ST0wgHMOZx5Y2wWDvQFIr2troUzVes2YaQ3_wFLA"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key={GEMINI_API_KEY}"
 
 def get_real_topic(grade, page, old_topic=""):

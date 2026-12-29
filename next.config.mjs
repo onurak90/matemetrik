@@ -1,3 +1,17 @@
+// Files read at runtime. The solution caches in data/ are only used by scripts.
+const RUNTIME_DATA = [
+  './data/matemetrik.db',
+  './data/cerceve-plans.json',
+  './data/kazanimcepte-daily-plans.json',
+  './data/club-documents.json',
+  './data/yds/**/*',
+];
+
+// Filtered views read searchParams and are rendered per request. Sending only those URLs to
+// app/(site)/filtre keeps the plain pages static. The visible URL does not change.
+const filterRewrites = (source, destination, params) =>
+  params.map((key) => ({ source, has: [{ type: 'query', key }], destination }));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   eslint: {
@@ -6,13 +20,14 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['better-sqlite3'],
     outputFileTracingIncludes: {
-      '/api/**/*': ['./data/**/*'],
-      '/**/*': ['./data/**/*'],
+      '/**/*': RUNTIME_DATA,
     },
     outputFileTracingExcludes: {
       '*': [
         './public/uploads/**',
         'public/uploads/**',
+        './data/solutions_*',
+        './data/grade9_pages_extracted.json',
         '**/.git/**',
         '**/.DS_Store',
         '**/scripts/**',
@@ -95,15 +110,27 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: '/images/:path*',
-        destination: '/uploads/:path*',
-      },
-    ];
+    return {
+      beforeFiles: [
+        ...filterRewrites('/', '/filtre/ana-sayfa', ['q', 'page', 'cat']),
+        ...filterRewrites('/post', '/filtre/post', ['q', 'page', 'cat']),
+        ...filterRewrites('/kategori/:slug', '/filtre/kategori/:slug', ['page', 'ders', 'tur']),
+      ],
+      afterFiles: [
+        {
+          source: '/images/:path*',
+          destination: '/uploads/:path*',
+        },
+      ],
+    };
   },
   async headers() {
     return [
+      {
+        // Session endpoints must never be stored by a shared cache
+        source: '/api/auth/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+      },
       {
         // Edge CDN Cache for Post pages
         source: '/post/:path*',

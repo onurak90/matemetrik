@@ -3,6 +3,9 @@ import { getYdsQuestions, getYdsTopics, getYdsSummary } from '@/lib/yds';
 
 export const dynamic = 'force-dynamic';
 
+// Changes only with a deployment, so let the CDN answer repeat requests
+const CACHE = { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=86400' } };
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -17,7 +20,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         summary,
         topics,
-      });
+      }, CACHE);
     }
 
     let questions = getYdsQuestions(topic);
@@ -33,7 +36,7 @@ export async function GET(request: Request) {
       topic,
       total: questions.length,
       questions,
-    });
+    }, CACHE);
   } catch (error) {
     console.error('Error fetching YDS questions:', error);
     return NextResponse.json({ error: 'Failed to fetch questions' }, { status: 500 });
